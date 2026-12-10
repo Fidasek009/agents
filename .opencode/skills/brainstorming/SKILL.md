@@ -32,7 +32,7 @@ After settling the approach, say whether the work calls for a short design or a 
 Record the intent, goals, exclusions, outcomes to avoid, constraints, approaches and tradeoffs, the chosen approach, agreed behavior, and decisions left to the builder.
 
 - For a small change, cover the relevant points briefly and take the short design straight to the user. The approved conversation is sufficient unless the user or project requires a spec file.
-- For a project, write a full design that someone familiar with the domain can work from. Include acceptance criteria, affected interfaces, and relevant failure behavior.
+- For a new project or a substantial architectural change, write a full design that someone familiar with the domain can work from. Include acceptance criteria, affected interfaces, data flow, compatibility, failure behavior, and verification where relevant. Follow the project’s architecture guide and keep module ownership and consumer contracts explicit where applicable.
 
 Before either design is ready, resolve known blockers and decisions that would require further clarification or approval. Check access, configuration, paid-call authorization, dependencies, and feasibility. Use research or an approved spike where feasible.
 
@@ -42,7 +42,7 @@ When creating a spec file, follow the user's or project's convention. The defaul
 
 ## Builder check for a full design
 
-Tell the user a reviewer will read the draft first and may surface one round of questions. Once the draft exists, dispatch a fresh general-purpose reviewer using [the builder check prompt](builder-check-prompt.md). Give them the domain and document path without the design discussion. If delegation is unavailable or unauthorized, read the document from the same perspective yourself. Wait for the check before handing over the design.
+Use [the builder check prompt](builder-check-prompt.md) before sharing a full written design for approval. When delegation is available and authorized, tell the user that an independent reviewer may surface one round of questions. Give a fresh reviewer the domain and document path and wait for the review. Otherwise, check the draft from the same perspective yourself.
 
 Process the returned questions in this order:
 
