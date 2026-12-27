@@ -62,9 +62,9 @@ gh api graphql --hostname "$host" --paginate -F id="$pr_id" -f query='
   query($id: ID!, $endCursor: String) {
     node(id: $id) { ... on PullRequest {
       comments(first: 100, after: $endCursor) {
-        nodes { fullDatabaseId body isMinimized }
+        nodes { id fullDatabaseId body isMinimized }
         pageInfo { hasNextPage endCursor }
       }
     } }
   }' --jq '.data.node.comments.nodes[] | select(.isMinimized == false) |
-    "<comment id=\"\(.fullDatabaseId)\">\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</comment>\n"'
+    "<comment id=\"\(.fullDatabaseId)\" nodeId=\"\(.id)\">\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</comment>\n"'

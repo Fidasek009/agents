@@ -22,8 +22,8 @@ WHEN receiving code review feedback:
 2. UNDERSTAND: Restate requirement in own words (or ask)
 3. VERIFY: Check against codebase reality
 4. EVALUATE: Technically sound for THIS codebase?
-5. RESPOND: Technical acknowledgment or reasoned pushback
-6. IMPLEMENT: One item at a time, test each
+5. IMPLEMENT: One item at a time, test each
+6. RESPOND (GitHub): Only to push back or clarify, never to report a fix
 ```
 
 ## Forbidden Responses
@@ -37,7 +37,7 @@ WHEN receiving code review feedback:
 - Restate the technical requirement
 - Ask clarifying questions
 - Push back with technical reasoning if wrong
-- Just start working (actions > words)
+- Just start working. On GitHub, resolve instead of commenting
 
 ## Handling Unclear Feedback
 
@@ -134,10 +134,10 @@ Push back when:
 
 When feedback IS correct:
 ```
-✅ "Fixed. [Brief description of what changed]"
-✅ "Good catch - [specific issue]. Fixed in [location]."
-✅ [Just fix it and show in the code]
+✅ [Just fix it, push, and resolve the thread. See GitHub Threads below.]
+✅ In conversation: "Fixed in [location]. [How verified]."
 
+❌ Any GitHub comment reporting the fix, however brief
 ❌ "You're absolutely right!"
 ❌ "Great point!"
 ❌ "Thanks for catching that!"
@@ -145,9 +145,7 @@ When feedback IS correct:
 ❌ ANY gratitude expression
 ```
 
-**Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
-
-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
+**If you catch yourself about to write "Thanks" or "Fixed", delete it.** On GitHub, resolve the thread instead. In conversation, state the fix factually.
 
 ## Gracefully Correcting Your Pushback
 
@@ -167,7 +165,7 @@ State the correction factually and move on.
 
 | Mistake | Fix |
 |---------|-----|
-| Performative agreement | State requirement or just act |
+| Performative agreement, or a bare "Fixed" comment on GitHub | State the requirement in conversation. On GitHub, act and resolve silently |
 | Blind implementation | Verify against codebase first |
 | Batch without testing | One at a time, test each |
 | Assuming reviewer is right | Check if breaks things |
@@ -202,6 +200,13 @@ You understand 1,2,3,6. Unclear on 4,5.
 ✅ "Understand 1,2,3,6. Need clarification on 4 and 5 before implementing."
 ```
 
-## GitHub Thread Replies
+## GitHub Threads and Comments
 
-When authorized to respond on GitHub, post each inline reply in its original thread. State what changed and how it was verified, or give the evidence for leaving the code as is. Use the available PR reply tool or `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`.
+When authorized to act on the PR, never reply to report a fix. The commit is the reply. After pushing and verifying the fix, resolve each addressed inline thread. Whole comments and review summaries have no thread. If one is fully addressed, hide it as resolved. Leave it visible if any part is still open or pushed back on:
+
+```
+gh api graphql -F id='<thread node ID>' -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id, resolutionReason: ADDRESSED}) { thread { isResolved } } }'
+gh api graphql -F id='<comment/review node ID>' -f query='mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: RESOLVED}) { minimizedComment { isMinimized } } }'
+```
+
+Reply in the original thread only to push back, with the evidence for leaving the code as is, or to clarify. Use the available PR reply tool or `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`. Never resolve a thread you pushed back on or asked about. That is the reviewer's call. If resolving or minimizing fails, leave it and report the failure. Do not post a comment instead.
