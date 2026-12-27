@@ -27,10 +27,6 @@
         "environment": {
           "SEARXNG_URL": "https://searx.salonek.org"
         }
-      },
-      "context7": {
-        "type": "local",
-        "command": ["npx", "-y", "@upstash/context7-mcp"]
       }
     }
   }
