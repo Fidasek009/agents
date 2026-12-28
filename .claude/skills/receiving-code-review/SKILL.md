@@ -22,8 +22,9 @@ WHEN receiving code review feedback:
 2. UNDERSTAND: Restate requirement in own words (or ask)
 3. VERIFY: Check against codebase reality
 4. EVALUATE: Technically sound for THIS codebase?
-5. IMPLEMENT: One item at a time, test each
-6. RESPOND (GitHub): Only to push back or clarify, never to report a fix
+5. RESPOND (conversation): Clarify or push back with evidence as needed
+6. IMPLEMENT: One item at a time, test each
+7. GITHUB: Never reply to report a fix
 ```
 
 ## Forbidden Responses
@@ -202,11 +203,17 @@ You understand 1,2,3,6. Unclear on 4,5.
 
 ## GitHub Threads and Comments
 
-When authorized to act on the PR, never reply to report a fix. The commit is the reply. After pushing and verifying the fix, resolve each addressed inline thread. Whole comments and review summaries have no thread. If one is fully addressed, hide it as resolved. Leave it visible if any part is still open or pushed back on:
+When authorized to act on the PR, keep feedback visible while any point needs work or an answer. After pushing and verifying fixes, resolve addressed threads and hide fully addressed comments and review summaries as resolved.
+
+**People** (including unknown authors and people in bot threads): Reply in the original thread only to clarify or push back with evidence. Leave those threads for the reviewer to resolve. Keep disputed comments and summaries visible.
+
+**Bots** (`authorType="Bot"` or known automation accounts): Also resolve or hide obsolete feedback and suggestions rejected after verification. Reply only when you expect the bot to answer or act. Prefer the existing thread. Use a top-level comment only to trigger the bot, usually with an `@mention`.
+
+For inline replies, use the available PR reply tool or `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`.
 
 ```
-gh api graphql -F id='<thread node ID>' -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id, resolutionReason: ADDRESSED}) { thread { isResolved } } }'
+gh api graphql -F id='<thread node ID>' -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }'
 gh api graphql -F id='<comment/review node ID>' -f query='mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: RESOLVED}) { minimizedComment { isMinimized } } }'
 ```
 
-Reply in the original thread only to push back, with the evidence for leaving the code as is, or to clarify. Use the available PR reply tool or `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`. Never resolve a thread you pushed back on or asked about. That is the reviewer's call. If resolving or minimizing fails, leave it and report the failure. Do not post a comment instead.
+If resolving or minimizing fails, report it to the user without posting a PR comment.

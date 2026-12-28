@@ -19,13 +19,13 @@ gh api graphql --hostname "$host" --paginate -F id="$pr_id" -f query='
   query($id: ID!, $endCursor: String) {
     node(id: $id) { ... on PullRequest {
       reviews(first: 100, after: $endCursor) {
-        nodes { id state body isMinimized }
+        nodes { id state body isMinimized author { login __typename } }
         pageInfo { hasNextPage endCursor }
       }
     } }
   }' --jq '.data.node.reviews.nodes[] |
     select(.isMinimized == false) | select(.body | test("\\S")) |
-    "<review id=\"\(.id)\">\nstate: \(.state)\nsummary:\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</review>\n"'
+    "<review id=\"\(.id)\" author=\"\(.author.login)\" authorType=\"\(.author.__typename)\">\nstate: \(.state)\nsummary:\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</review>\n"'
 
 gh api graphql --hostname "$host" --paginate -F id="$pr_id" -f query='
   query($id: ID!, $endCursor: String) {
@@ -34,7 +34,10 @@ gh api graphql --hostname "$host" --paginate -F id="$pr_id" -f query='
         nodes {
           id isResolved path subjectType line startLine originalLine originalStartLine isOutdated
           comments(last: 100) {
-            nodes { fullDatabaseId body isMinimized pullRequestReview { id body isMinimized } }
+            nodes {
+              fullDatabaseId body isMinimized author { login __typename }
+              pullRequestReview { id body isMinimized }
+            }
           }
         }
         pageInfo { hasNextPage endCursor }
@@ -55,16 +58,16 @@ gh api graphql --hostname "$host" --paginate -F id="$pr_id" -f query='
      end),
     "outdated: \(.isOutdated)",
     (.comments.nodes[] |
-        "<comment id=\"\(.fullDatabaseId)\">\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</comment>"),
+        "<comment id=\"\(.fullDatabaseId)\" author=\"\(.author.login)\" authorType=\"\(.author.__typename)\">\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</comment>"),
     "</thread>\n"'
 
 gh api graphql --hostname "$host" --paginate -F id="$pr_id" -f query='
   query($id: ID!, $endCursor: String) {
     node(id: $id) { ... on PullRequest {
       comments(first: 100, after: $endCursor) {
-        nodes { id fullDatabaseId body isMinimized }
+        nodes { id fullDatabaseId body isMinimized author { login __typename } }
         pageInfo { hasNextPage endCursor }
       }
     } }
   }' --jq '.data.node.comments.nodes[] | select(.isMinimized == false) |
-    "<comment id=\"\(.fullDatabaseId)\" nodeId=\"\(.id)\">\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</comment>\n"'
+    "<comment id=\"\(.fullDatabaseId)\" nodeId=\"\(.id)\" author=\"\(.author.login)\" authorType=\"\(.author.__typename)\">\n\(.body | split("\n") | map("  " + .) | join("\n"))\n</comment>\n"'
